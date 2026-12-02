@@ -2,6 +2,10 @@
 
 Event and ticket booking backend built with Node.js 24, Express 5, strict TypeScript, PostgreSQL, bcrypt and JWT. Uses feature-based route/controller/service modules and parameterized SQL without an ORM.
 
+Try the public events endpoint: https://eventhive-jet.vercel.app/api/v1/events
+
+This is a backend API. The root URL (/) returns a JSON 404 response because no homepage is defined. Use the documented /api/v1 endpoints to access the API.
+
 ## Setup
 
 1. Install Node.js 22 or 24 and provision PostgreSQL.
@@ -42,14 +46,12 @@ Booking, cancellation, event updates and deletion use transactions and a consist
 4. Run `npm run migrate` with the hosted database connection configured locally before deployment.
 5. Deploy. `vercel.json` routes requests to the Express application in `api/index.ts`.
 
-Live deployment URL: pending deployment.
+Live deployment URL: https://eventhive-jet.vercel.app/
 
-Public GitHub URL: pending repository creation.
-
-Interview video URL: pending your recording. Answer any two questions in the original specification, 2–4 minutes per answer, with your face visible in landscape orientation.
+Public GitHub URL: https://github.com/Kasfia-Mostafa/Level2_Assignment2
 
 ## Verification
 
 `npm run typecheck` checks strict TypeScript types. `npm run build` compiles the server. Database integration tests require a configured PostgreSQL database.
 
-Run npm run test:integration to exercise all ten endpoints against the configured database, including concurrent booking/cancellation, ownership, capacity changes, historical pricing and cascade deletion. The suite creates unique test accounts and removes its records afterward.
+Run `npm run test:integration` to exercise all ten endpoints against the configured database, including concurrent booking/cancellation, ownership, capacity changes, historical pricing and cascade deletion. The suite creates unique test accounts and removes its records afterward.
