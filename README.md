@@ -14,13 +14,22 @@ This is a backend API. The root URL (/) returns a JSON 404 response because no h
 4. Run `npm run migrate` to initialize tables, constraints and timestamp triggers.
 5. Run `npm run dev`, or `npm run build` followed by `npm start`.
 
-Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `7d`), `PORT` (default `3000`). Never commit `.env`.
+Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `7d`), and `PORT` (default `3000`). Never commit `.env`.
+
+Example `.env` configuration (copy `.env.example` and replace the local database URL and placeholder secret with your own values):
+
+```dotenv
+DATABASE_URL=postgresql://postgres:password@localhost:5432/eventhive
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=7d
+PORT=3000
+```
 
 ## API documentation
 
-## 🌐 API Endpoints Specification (10 Endpoints)
+## ðŸŒ API Endpoints Specification (10 Endpoints)
 
-### 🔹 Authentication Module
+### ðŸ”¹ Authentication Module
 
 #### 1. User Registration
 - **Endpoint:** `POST /api/v1/auth/signup`
@@ -49,7 +58,7 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-- **Error Cases:** `400` validation failure · `409` email already registered
+- **Error Cases:** `400` validation failure Â· `409` email already registered
 
 #### 2. User Login
 - **Endpoint:** `POST /api/v1/auth/login`
@@ -77,11 +86,11 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-- **Error Cases:** `400` validation failure · `401` invalid email or password (use the same message for both cases)
+- **Error Cases:** `400` validation failure Â· `401` invalid email or password (use the same message for both cases)
 
 ---
 
-### 🔹 Events Module
+### ðŸ”¹ Events Module
 
 #### 3. Create Event
 - **Endpoint:** `POST /api/v1/events`
@@ -120,8 +129,8 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-  > 💡 **Developer Hint:** Extract `organizer_id` securely from the decoded JWT token (`req.user.id`), never from the request body. Initialize `available_seats = total_seats`.
-- **Error Cases:** `400` validation failure · `401` missing/invalid token · `403` caller is not an organizer
+  > ðŸ’¡ **Developer Hint:** Extract `organizer_id` securely from the decoded JWT token (`req.user.id`), never from the request body. Initialize `available_seats = total_seats`.
+- **Error Cases:** `400` validation failure Â· `401` missing/invalid token Â· `403` caller is not an organizer
 
 #### 4. Get All Events (With Optional Search Query)
 - **Endpoint:** `GET /api/v1/events` (or `GET /api/v1/events?search=TypeScript`)
@@ -151,7 +160,7 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     ]
   }
   ```
-  > 💡 An empty result returns `200` with `"data": []`.
+  > ðŸ’¡ An empty result returns `200` with `"data": []`.
 
 #### 5. Get Single Event by ID
 - **Endpoint:** `GET /api/v1/events/:id`
@@ -182,8 +191,8 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-  > 💡 **Developer Hint:** If you are comfortable with SQL `JOIN`, you can fetch the event and organizer in a single query. Otherwise, query the `events` table first, then query the `users` table by `organizer_id`, and attach the `organizer` object using JavaScript/TypeScript object manipulation.
-- **Error Cases:** `400` invalid id · `404` event not found
+  > ðŸ’¡ **Developer Hint:** If you are comfortable with SQL `JOIN`, you can fetch the event and organizer in a single query. Otherwise, query the `events` table first, then query the `users` table by `organizer_id`, and attach the `organizer` object using JavaScript/TypeScript object manipulation.
+- **Error Cases:** `400` invalid id Â· `404` event not found
 
 #### 6. Update Event
 - **Endpoint:** `PATCH /api/v1/events/:id`
@@ -197,9 +206,9 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     "total_seats": 60
   }
   ```
-  > 💡 **Developer Hint:** Only the fields present in the request body should be changed. Build the `SET` part of your `UPDATE` query dynamically from the provided fields, and keep every value parameterized (`$1, $2, ...`). Never insert user input directly into the SQL text.
+  > ðŸ’¡ **Developer Hint:** Only the fields present in the request body should be changed. Build the `SET` part of your `UPDATE` query dynamically from the provided fields, and keep every value parameterized (`$1, $2, ...`). Never insert user input directly into the SQL text.
   >
-  > ⚠️ **Business Rule (Seat Adjustment):** Count the confirmed tickets already sold for the event (the sum of `tickets_booked` for its bookings with status `confirmed`). When `total_seats` is updated, set `available_seats = new_total_seats - sold`. If `total_seats` is not part of the request, `available_seats` stays unchanged. If that value would be negative (the new total is lower than the tickets already sold), reject with `400 Bad Request`.
+  > âš ï¸ **Business Rule (Seat Adjustment):** Count the confirmed tickets already sold for the event (the sum of `tickets_booked` for its bookings with status `confirmed`). When `total_seats` is updated, set `available_seats = new_total_seats - sold`. If `total_seats` is not part of the request, `available_seats` stays unchanged. If that value would be negative (the new total is lower than the tickets already sold), reject with `400 Bad Request`.
   >
   > *Example:* an event has 50 seats and 10 are sold. Updating `total_seats` to 60 gives `available_seats = 50`.
   >
@@ -225,7 +234,7 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-- **Error Cases:** `400` validation failure / empty body / `total_seats` below tickets sold · `401` · `403` not the owner · `404` event not found
+- **Error Cases:** `400` validation failure / empty body / `total_seats` below tickets sold Â· `401` Â· `403` not the owner Â· `404` event not found
 
 #### 7. Delete Event
 - **Endpoint:** `DELETE /api/v1/events/:id`
@@ -240,11 +249,11 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     "data": null
   }
   ```
-- **Error Cases:** `400` event has confirmed bookings · `401` · `403` not the owner · `404` event not found
+- **Error Cases:** `400` event has confirmed bookings Â· `401` Â· `403` not the owner Â· `404` event not found
 
 ---
 
-### 🔹 Bookings Module
+### ðŸ”¹ Bookings Module
 
 #### 8. Book Event Tickets
 - **Endpoint:** `POST /api/v1/bookings`
@@ -281,7 +290,7 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-- **Error Cases:** `400` validation failure / insufficient seats / event already passed · `401` · `403` organizer booking own event · `404` event not found
+- **Error Cases:** `400` validation failure / insufficient seats / event already passed Â· `401` Â· `403` organizer booking own event Â· `404` event not found
 
 #### 9. Get User Bookings
 - **Endpoint:** `GET /api/v1/bookings`
@@ -309,7 +318,7 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     ]
   }
   ```
-  > 💡 **Developer Hint:** You can populate the nested `event` object using a SQL `JOIN`, or by querying the user's bookings first, fetching the matching events from the `events` table, and structuring the nested `event` object using JavaScript/TypeScript object manipulation. An empty list returns `200` with `"data": []`.
+  > ðŸ’¡ **Developer Hint:** You can populate the nested `event` object using a SQL `JOIN`, or by querying the user's bookings first, fetching the matching events from the `events` table, and structuring the nested `event` object using JavaScript/TypeScript object manipulation. An empty list returns `200` with `"data": []`.
 - **Error Cases:** `401` missing/invalid token
 
 #### 10. Cancel Booking
@@ -338,10 +347,10 @@ Environment variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` (default `
     }
   }
   ```
-- **Error Cases:** `400` invalid id / event already passed · `401` · `403` booking belongs to another user · `404` booking not found · `409` already cancelled
+- **Error Cases:** `400` invalid id / event already passed Â· `401` Â· `403` booking belongs to another user Â· `404` booking not found Â· `409` already cancelled
 
 
-## 🚨 Response Patterns & HTTP Status Codes
+## ðŸš¨ Response Patterns & HTTP Status Codes
 
 - **Standard Success Response Structure:**
   ```json
